@@ -806,10 +806,10 @@ theorem single_count (m : ℕ) (s : ℕ → ℕ) (bound : ∀ i, s i < 3) (hs : 
     (Finset.univ.filter (fun a : Fin 3 =>
       TFixed (2*m+1) (Function.update s (2*m) a.val))).card = if TEven (2*m) s then 3 else 2 := by
   by_cases he : TEven (2*m) s
-  · simp only [ite_eq_left he]
+  · simp only [if_pos he]
     rw [Finset.filter_true_of_mem (fun _ _ => (single_update_rule bound hs _).mpr (Or.inl he))]
     decide
-  · simp only [ite_eq_right he]
+  · simp only [if_neg he]
     rw [Finset.filter_congr (q := fun a : Fin 3 => a.val ≤ 1)
       (fun a _ => by simp [single_update_rule bound hs a, he])]
     exact mixedSingle_count
@@ -829,10 +829,10 @@ theorem pair_count (m : ℕ) (s : ℕ → ℕ) (bound : ∀ i, s i < 3) (hs : TF
       TFixed (2*m+2) (Function.update (Function.update s (2*m) p.1.val) (2*m+1) p.2.val))).card =
     if TEven (2*m) s then 4 else 2 := by
   by_cases he : TEven (2*m) s
-  · rw [ite_eq_left he, Finset.filter_congr (q := evenPairOK (pivot m (upperBit s)))
+  · rw [if_pos he, Finset.filter_congr (q := evenPairOK (pivot m (upperBit s)))
         (fun p _ => pair_even_rule bound hs he p)]
     exact evenPairOK_count _
-  · rw [ite_eq_right he, Finset.filter_congr (q := mixedPairOK (pivot m (parity s)))
+  · rw [if_neg he, Finset.filter_congr (q := mixedPairOK (pivot m (parity s)))
         (fun p _ => pair_mixed_rule bound hs he p)]
     exact mixedPairOK_count _
 
@@ -842,13 +842,13 @@ theorem even_pair_count (m : ℕ) (s : ℕ → ℕ) (bound : ∀ i, s i < 3) (hs
       TEven (2*m+2) (Function.update (Function.update s (2*m) p.1.val) (2*m+1) p.2.val))).card =
     if TEven (2*m) s then 2 else 0 := by
   by_cases he : TEven (2*m) s
-  · rw [ite_eq_left he, Finset.filter_congr
+  · rw [if_pos he, Finset.filter_congr
         (q := fun p : Fin 3 × Fin 3 => evenPairOK (pivot m (upperBit s)) p ∧
              p.1.val ≠ 1 ∧ p.2.val ≠ 1) (fun p _ => ?_)]
     · exact evenPairOK_even_count _
     · change (TFixed _ (paired m s p) ∧ TEven _ (paired m s p)) ↔ _
       simp [pair_even_rule bound hs he p, paired_even, he]
-  · rw [ite_eq_right he, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  · rw [if_neg he, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro p _ ⟨_,h⟩
     exact he ((paired_even p).mp h).1
 
